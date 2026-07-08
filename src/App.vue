@@ -14,10 +14,10 @@
           </div>
           <!-- スマホ（1カラム）用のダウンロード・シェアボタン -->
           <div class="mobile-actions">
-            <button @click="downloadImage" class="btn btn-primary">
+            <button v-if="!canShare" @click="downloadImage" class="btn btn-primary">
               📥 画像をダウンロード
             </button>
-            <button v-if="canShare" @click="shareImage" class="btn btn-secondary" style="margin-top: 10px;">
+            <button v-if="canShare" @click="shareImage" class="btn btn-secondary">
               📤 画像をシェア
             </button>
           </div>
@@ -278,6 +278,20 @@ const handleExternalInput = (key: string) => {
   }
 };
 
+// Data URL から Blob を作成する関数
+const dataUrlToBlob = (dataUrl: string): Blob => {
+  const arr = dataUrl.split(',');
+  const mimeMatch = arr[0].match(/:(.*?);/);
+  const mime = mimeMatch ? mimeMatch[1] : 'image/png';
+  const bstr = atob(arr[1]);
+  let n = bstr.length;
+  const u8arr = new Uint8Array(n);
+  while (n--) {
+    u8arr[n] = bstr.charCodeAt(n);
+  }
+  return new Blob([u8arr], { type: mime });
+};
+
 // 画像のダウンロード
 const downloadImage = () => {
   if (!canvas) return;
@@ -291,14 +305,22 @@ const downloadImage = () => {
     multiplier: 1,
   });
 
+  const blob = dataUrlToBlob(dataURL);
+  const blobUrl = URL.createObjectURL(blob);
+
   const link = document.createElement('a');
-  link.href = dataURL;
+  link.href = blobUrl;
   link.download = `ebichilli_menu_${Date.now()}.png`;
-  
+
   // DOMに追加してクリックし、その後削除する方式
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
+
+  // Safari等で即座に revoke するとダウンロードが失敗することがあるため、遅延実行する
+  setTimeout(() => {
+    URL.revokeObjectURL(blobUrl);
+  }, 100);
 };
 
 // 共有機能の利用可否
@@ -326,6 +348,8 @@ const shareImage = async () => {
 
     const shareData = {
       title: '🦐🌶️フルコースプレイリスト',
+      text: `${textData.chef} の🦐🌶️フルコースプレイリスト\n#えびチリはじめました #えびちゅう #私立恵比寿中学`,
+      url: 'https://fukubaya.github.io/ebichilli/',
       files: [file],
     };
 
@@ -589,6 +613,10 @@ textarea[data-fabric="textarea"] {
 
 .mobile-actions {
   display: none; /* デフォルト（PC）では非表示 */
+}
+
+.mobile-actions .btn + .btn {
+  margin-top: 10px;
 }
 
 @media (max-width: 900px) {
