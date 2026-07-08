@@ -13,14 +13,14 @@ jobs:
         uses: actions/checkout@v4
       - name: Install pnpm
         uses: pnpm/action-setup@v4
-        with:
-          version: 10
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: pnpm
       - name: Install and Build
+        env:
+          VITE_ADOBE_FONTS_KIT_ID: ${{ secrets.VITE_ADOBE_FONTS_KIT_ID }}
         run: |
           pnpm install --frozen-lockfile
           pnpm run build
