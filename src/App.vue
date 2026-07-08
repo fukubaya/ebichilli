@@ -181,9 +181,9 @@ onMounted(async () => {
       //fontFamily: '"dnp-shuei-mincho-pr6n", "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "MS PMincho", serif',
       fontFamily: "'dnp-shuei-mincho-pr6', 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'MS PMincho', serif",
       fontWeight: '200',
-      textAlign: config.align as any || 'center',
+      textAlign: 'center',
       originX: 'center', // 横方向の中心を left 座標に合わせる
-      originY: 'middle', // 縦方向の中心を top 座標に合わせる
+      originY: 'center', // 縦方向の中心を top 座標に合わせる
       editable: true,
 
       // テキスト背景は透明
@@ -288,6 +288,7 @@ const downloadImage = () => {
 
   const dataURL = canvas.toDataURL({
     format: 'png',
+    multiplier: 1,
   });
 
   const link = document.createElement('a');
@@ -315,6 +316,7 @@ const shareImage = async () => {
 
   const dataURL = canvas.toDataURL({
     format: 'png',
+    multiplier: 1,
   });
 
   try {
