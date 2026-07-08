@@ -2,3 +2,5 @@ node_modules/
 .DS_Store
 .env
 dist/
+.vite/
+ebichilli_menu_*.png
