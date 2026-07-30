@@ -219,6 +219,71 @@ onMounted(async () => {
     adjustFontSize(key);
   });
 
+  // キャンバス上のクリック/タップイベントを処理して、白い枠の領域がタップされたら対応するTextboxにフォーカスする
+  canvas.on('mouse:down', (opt) => {
+    // Fabric.js v6 では opt.scenePoint からキャンバス上の等倍座標（1200x1600）が取得できます
+    const pointer = opt.scenePoint;
+    if (!pointer) return;
+
+    const x = pointer.x;
+    const y = pointer.y;
+
+    console.log(`Canvas clicked at: x=${x.toFixed(1)}, y=${y.toFixed(1)}`);
+
+    // 各入力項目の「白い枠」の判定領域（1200x1600座標系）
+    // 押しやすさを考慮して、実際の白い枠よりも少し広めに判定領域（バッファ）を設定
+    const areas = [
+      {
+        key: 'chef',
+        minX: 200, maxX: 900,
+        minY: 460, maxY: 630
+      },
+      {
+        key: 'appetizer',
+        minX: 530, maxX: 1120,
+        minY: 650, maxY: 800
+      },
+      {
+        key: 'soup',
+        minX: 530, maxX: 1120,
+        minY: 810, maxY: 960
+      },
+      {
+        key: 'staple',
+        minX: 530, maxX: 1120,
+        minY: 1120, maxY: 1280
+      },
+      {
+        key: 'dimsum',
+        minX: 530, maxX: 1120,
+        minY: 1290, maxY: 1440
+      }
+    ];
+
+    const matchedArea = areas.find(area => x >= area.minX && x <= area.maxX && y >= area.minY && y <= area.maxY);
+
+    if (matchedArea) {
+      const textbox = textObjects[matchedArea.key];
+      if (textbox && canvas) {
+        // すでにアクティブなオブジェクトが同じであれば何もしない
+        if (canvas.getActiveObject() === textbox && textbox.isEditing) {
+          return;
+        }
+
+        // イベントが伝播してTextbox自体のクリックイベントと競合するのを防ぐため、少し遅延させてフォーカスする
+        setTimeout(() => {
+          if (!canvas || !textbox) return;
+          canvas.setActiveObject(textbox);
+          textbox.enterEditing();
+          // カーソルを入力の最後に配置
+          textbox.selectionStart = textbox.text.length;
+          textbox.selectionEnd = textbox.text.length;
+          canvas.renderAll();
+        }, 50);
+      }
+    }
+  });
+
   canvas.renderAll();
 
   // CSS transformを使用した完璧なスケーリングをDOM描画後に適用
